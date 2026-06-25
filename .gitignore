@@ -1,0 +1,7 @@
+build/
+dist/
+抖音下载器.spec
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store

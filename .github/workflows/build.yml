@@ -1,0 +1,45 @@
+name: Build Windows Exe
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          
+      - name: Install dependencies
+        run: |
+          pip install yt-dlp pyinstaller
+          
+      - name: Build exe
+        run: |
+          pyinstaller --onefile --windowed --name "抖音下载器" --noconfirm --clean douyin_dl_gui.py
+          
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 抖音下载器-Windows-x64
+          path: dist/抖音下载器.exe
+          
+      - name: Create Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/抖音下载器.exe
+          body: |
+            ## 抖音下载器 ${{ github.ref_name }}
+            
+            下载 `抖音下载器.exe`，双击运行。
+            
+            ### 更新内容
+            - 详见 CHANGELOG.md
